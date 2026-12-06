@@ -2,6 +2,7 @@ apply plugin: 'com.github.ben-manes.versions'
 buildscript {
     ext.kotlinVersion = '1.0.6'
     repositories {
+        maven { url 'https://plugins.gradle.org/m2/' }
         jcenter()
     }
     dependencies {
