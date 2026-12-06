@@ -28,8 +28,7 @@ class IntegrationTest {
         val project = ProjectBuilder.builder().build()
         project.configurations.create("fixture")
         project.dependencies.add("fixture", "com.github.Commit451:ResourcesPoet:1.1.1")
-        project.buildscript.configurations.create("scriptFixture")
-        project.buildscript.dependencies.add("scriptFixture", "com.github.aurae:retrofit-logansquare:1.4.1")
+        project.buildscript.dependencies.add("classpath", "com.github.aurae:retrofit-logansquare:1.4.1")
         val originalConfigurations = project.configurations.names.toSet()
 
         val result = JitPackToGit.run(project, false)
