@@ -2,6 +2,7 @@ package com.commit451.jitpacktogit
 
 import org.gradle.testfixtures.ProjectBuilder
 import org.gradle.testkit.runner.GradleRunner
+import org.gradle.testkit.runner.TaskOutcome
 import org.junit.Assert
 import org.junit.Test
 import java.io.File
@@ -23,15 +24,35 @@ class IntegrationTest {
     }
 
     @Test
+    fun configurationContainersRemainSeparateTest() {
+        val project = ProjectBuilder.builder().build()
+        project.configurations.create("fixture")
+        project.dependencies.add("fixture", "com.github.Commit451:ResourcesPoet:1.1.1")
+        project.buildscript.configurations.create("scriptFixture")
+        project.buildscript.dependencies.add("scriptFixture", "com.github.aurae:retrofit-logansquare:1.4.1")
+        val originalConfigurations = project.configurations.names.toSet()
+
+        val result = JitPackToGit.run(project, false)
+
+        Assert.assertEquals(originalConfigurations, project.configurations.names.toSet())
+        Assert.assertEquals(
+                setOf("https://github.com/Commit451/ResourcesPoet", "https://github.com/aurae/retrofit-logansquare"),
+                result.jitPackUrls.map { it.url }.toSet())
+    }
+
+    @Test
     fun integrationTests() {
 
         val runner = GradleRunner.create()
                 .withProjectDir(integrationRoot)
                 .withPluginClasspath()
-                .withArguments("jitpacktogit", "-Dverbose=true", "--stacktrace")
+                .withArguments("jitpacktogit", "-Dverbose=true", "--stacktrace", "--warning-mode", "all")
 
         val result = runner.build()
         System.out.println(result.output)
         Assert.assertTrue(result.output.contains("ResourcesPoet"))
+        Assert.assertEquals(TaskOutcome.SUCCESS, result.task(":jitpacktogit")?.outcome)
+        Assert.assertTrue(result.output.contains("com.github.Commit451:ResourcesPoet:1.1.1 -> https://github.com/Commit451/ResourcesPoet"))
+        Assert.assertTrue(result.output.contains("com.github.aurae:retrofit-logansquare:1.4.1 -> https://github.com/aurae/retrofit-logansquare"))
     }
 }

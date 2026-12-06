@@ -1,0 +1,11 @@
+[versions]
+moshi = "1.3.1"
+guava = "21.0"
+resourcesPoet = "1.1.1"
+retrofitLoganSquare = "1.4.1"
+
+[libraries]
+moshi = { module = "com.squareup.moshi:moshi", version.ref = "moshi" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+resourcesPoet = { module = "com.github.Commit451:ResourcesPoet", version.ref = "resourcesPoet" }
+retrofitLoganSquare = { module = "com.github.aurae:retrofit-logansquare", version.ref = "retrofitLoganSquare" }

@@ -8,9 +8,10 @@ import org.gradle.api.Project
 object JitPackToGit {
 
     fun run(project: Project, verbose: Boolean): Result {
-        project.configurations.addAll(project.buildscript.configurations)
+        // Gradle 9 forbids adding existing configurations to another container.
+        val configurations = project.configurations.toList() + project.buildscript.configurations.toList()
 
-        val dependencies = project.configurations
+        val dependencies = configurations
                 .flatMap {
                     it.allDependencies
                 }
@@ -26,7 +27,7 @@ object JitPackToGit {
         }
 
         if (verbose) {
-            for (configuration in project.configurations) {
+            for (configuration in configurations) {
                 System.out.println("Configuration: ${configuration.name}")
                 for (dependency in configuration.allDependencies) {
                     System.out.println("Dependency: ${dependency.asHumanReadable()}")
@@ -43,8 +44,9 @@ object JitPackToGit {
         val result = Result()
 
         for (dependency in dependencies) {
-            if (dependency != null && dependency.group != null && dependency.name != null) {
-                val url = Resolver.resolveToUrl(dependency.group, dependency.name)
+            val group = dependency.group
+            if (group != null) {
+                val url = Resolver.resolveToUrl(group, dependency.name)
                 url?.let {
                     result.jitPackUrls.add(DependencyResult(it, dependency))
                 }
