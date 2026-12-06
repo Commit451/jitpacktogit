@@ -8,7 +8,7 @@ import org.gradle.api.Project
  */
 class JitPackToGitPlugin : Plugin<Project> {
 
-    override fun apply(project: Project?) {
-        project!!.tasks.create("jitpacktogit", JitPackToGitTask::class.java)
+    override fun apply(project: Project) {
+        project.tasks.register("jitpacktogit", JitPackToGitTask::class.java)
     }
 }

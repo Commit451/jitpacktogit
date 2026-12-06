@@ -1,0 +1,12 @@
+[versions]
+kotlin = "2.5.0"
+dependencyVersions = "0.67.0"
+junit = "4.12"
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+dependencyVersions = { id = "io.github.ben-manes.versions", version.ref = "dependencyVersions" }

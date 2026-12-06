@@ -24,6 +24,29 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: true
+          validate-wrappers: true
+          dependency-graph: disabled
+          build-scan-publish: false
       - name: Build and test
-        run: bash ./gradlew --no-daemon --stacktrace build
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all clean build
+      - name: Inspect test results and plugin bytecode
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          import xml.etree.ElementTree as ET
+
+          for report in sorted(Path('jitpacktogit/build/test-results/test').glob('TEST-*.xml')):
+              suite = ET.parse(report).getroot()
+              print(suite.attrib)
+          classes = list(Path('jitpacktogit/build/classes/kotlin/main').rglob('*.class'))
+          assert classes, 'Plugin class files are missing'
+          versions = {struct.unpack('>H', path.read_bytes()[6:8])[0] for path in classes}
+          print(f'Plugin classfile major versions: {sorted(versions)} ({len(classes)} classes)')
+          assert versions == {52}, 'Expected JVM 1.8 bytecode'
+          PY

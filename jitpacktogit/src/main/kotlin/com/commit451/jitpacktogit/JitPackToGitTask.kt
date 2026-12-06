@@ -9,18 +9,21 @@ import org.gradle.api.tasks.TaskAction
  */
 open class JitPackToGitTask : DefaultTask() {
 
+    // Capture during configuration; Task.getProject() is deprecated in task actions.
+    private val targetProject = project
+
     init {
         description = "Shows your JitPack dependencies as their Git URLs"
         group = "Help"
     }
 
-    @Input
+    @get:Input
     var verbose = false
 
     @TaskAction
     fun jitpacktogit() {
-        project.evaluationDependsOnChildren()
-        val result = JitPackToGit.run(project, verbose())
+        targetProject.evaluationDependsOnChildren()
+        val result = JitPackToGit.run(targetProject, verbose())
 
         if (result.jitPackUrls.isEmpty()) {
             System.out.println("\nNo JitPack URLs found in project")
